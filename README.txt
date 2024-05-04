@@ -2,8 +2,8 @@
 Contributors: kiranpotphode
 Tags: image, full screen
 Requires at least: 3.0.1
-Tested up to: 4.8
-Stable tag: 1.0.1
+Tested up to: 6.5.2
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,9 @@ Add full-screen-image class to image. The one mandatory attribute is either a sr
 You can also pass through titles, and subcaptions, which will appear at the bottom right of the viewer. To do this, you use the data-title and data-caption attributes.
 
 == Changelog ==
+= 1.0.2 =
+* PHPCS Fixes.
+* Tested upto WordPress 6.5.2
 
 = 1.0.1 =
 * Tested upto WordPress 4.8.

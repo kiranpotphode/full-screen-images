@@ -10,7 +10,7 @@
 * Plugin Name:       Full Screen Images
 * Plugin URI:        https://github.com/kiranpotphode/full-screen-images
 * Description:       Viewing images on the full screen. Using the touch/mouse position for panning.
-* Version:           1.0.1
+* Version:           1.0.2
 * Author:            Kiran Potphode
 * Author URI:        https://github.com/kiranpotphode/full-screen-images
 * License:           GPL-2.0+
@@ -35,10 +35,9 @@ if ( ! defined( 'WPINC' ) ) {
  */
 function full_screen_images_scripts() {
 
-	wp_enqueue_script( 'intense-images-js', plugin_dir_url( __FILE__ ) . 'js/intense.min.js', array( 'jquery' ), false, false);
+	wp_enqueue_script( 'intense-images-js', plugin_dir_url( __FILE__ ) . 'js/intense.min.js', array( 'jquery' ), false, false );
 
-	wp_enqueue_script( 'full-screen-images-js', plugin_dir_url( __FILE__ ) . 'js/full-screen-images.js', array( 'jquery' ), false, false);
-
+	wp_enqueue_script( 'full-screen-images-js', plugin_dir_url( __FILE__ ) . 'js/full-screen-images.js', array( 'jquery' ), false, false );
 }
 
 add_action( 'wp_enqueue_scripts', 'full_screen_images_scripts' );
@@ -66,19 +65,18 @@ function full_screen_images_submenu_page_callback() {
 
 		echo '<p>This plugin is based on <a href="https://github.com/tholman/intense-images" target="_blank">Intense Image Viewer</a> javascript liabrary by <a href="https://github.com/tholman" target="_blank">Tim Holman</a></p>';
 	echo '</div>';
-
 }
 
-add_action('admin_menu', 'register_full_screen_images_submenu_page');
+add_action( 'admin_menu', 'register_full_screen_images_submenu_page' );
 
 /**
  *  Add settings link on plugin page
  */
-function full_screen_images_settings_link($links) {
-  $settings_link = '<a href="options-general.php?page=full-screen-images-page.php">More Info</a>';
-  array_unshift($links, $settings_link);
-  return $links;
+function full_screen_images_settings_link( $links ) {
+	$settings_link = '<a href="options-general.php?page=full-screen-images-page.php">More Info</a>';
+	array_unshift( $links, $settings_link );
+	return $links;
 }
 
-$plugin = plugin_basename(__FILE__);
-add_filter("plugin_action_links_$plugin", 'full_screen_images_settings_link' );
+$plugin = plugin_basename( __FILE__ );
+add_filter( "plugin_action_links_$plugin", 'full_screen_images_settings_link' );
