@@ -29,6 +29,7 @@
  * - The enlarged image is sized with inline styles, so theme rules such as
  *   img { max-width: 100%; height: auto } can't shrink it and break panning.
  * - A click anywhere in the viewer closes it, not only a click on the image.
+ * - Without data-image, an image opens the largest size in its srcset.
  */
 
 window.requestAnimFrame = (function(){
@@ -338,12 +339,38 @@ var Intense = (function() {
 
     }
 
+    // The largest candidate in an image's srcset ("url 2048w, url 1024w" or "url 2x"), or null.
+    function largestSource( element ) {
+
+      var srcset = element.getAttribute && element.getAttribute( 'srcset' );
+      var best = null, bestSize = 0, bestUnit = null;
+      if ( !srcset ) {
+        return null;
+      }
+      srcset.split( ',' ).forEach( function( candidate ) {
+        var parts = candidate.trim().split( /\s+/ );
+        var descriptor = parts[1] || '1x';
+        var unit = descriptor.slice( -1 );
+        var size = parseFloat( descriptor );
+        if ( !parts[0] || ( unit !== 'w' && unit !== 'x' ) || !( size > 0 ) ) {
+          return;
+        }
+        // Width descriptors win over density descriptors.
+        if ( !best || ( unit === bestUnit && size > bestSize ) || ( unit === 'w' && bestUnit === 'x' ) ) {
+          best = parts[0];
+          bestSize = size;
+          bestUnit = unit;
+        }
+      } );
+      return best;
+    }
+
     function init( element ) {
 
       active = true;
       lastFocus = document.activeElement;
       setState(element, 'loading');
-      var imageSource = element.getAttribute( 'data-image') || element.src || element.href;
+      var imageSource = element.getAttribute( 'data-image') || largestSource( element ) || element.src || element.href;
       var title = element.getAttribute( 'data-title') || element.title;
       var caption = element.getAttribute( 'data-caption');
       var inner = element.querySelector( 'img' );

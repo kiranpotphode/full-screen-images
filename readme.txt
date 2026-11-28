@@ -25,7 +25,8 @@ Full Screen Images opens an image on the full screen when a visitor clicks it. M
 Add the `full-screen-image` class to an image, or to a link to an image file. The element needs one of these attributes, pointing to an image file:
 
 * `data-image`: the image to open in the viewer, for example a higher resolution version;
-* `src` (images) or `href` (links): used when there is no `data-image`.
+* otherwise, for images, the largest size in the image's `srcset` (WordPress adds it to images from the Media Library), or else `src`;
+* `href` for links.
 
 To show a title and a caption, add the `data-title` and `data-caption` attributes. Without `data-title`, the `title` attribute is used. Both are shown as plain text.
 
@@ -61,7 +62,7 @@ If an image with the class links to an image file (for example "Link to: Media F
 
 = Can the viewer show a larger version of the image? =
 
-Yes. Put the URL of the larger image in the `data-image` attribute. The page keeps showing the smaller `src` image.
+Yes. For images from the Media Library, the viewer opens the largest size WordPress lists for the image (up to 2048 pixels wide by default). To open another file, for example the original upload, put its URL in the `data-image` attribute. The page keeps showing the smaller image.
 
 = How do I close the viewer? =
 

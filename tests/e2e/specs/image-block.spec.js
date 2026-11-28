@@ -125,6 +125,29 @@ test.describe( 'Image block', () => {
 		expect( rect.width ).toBeGreaterThan( width );
 	} );
 
+	test( 'opens the largest size from srcset', async ( {
+		page,
+		requestUtils,
+	} ) => {
+		const medium = media.media_details.sizes.medium.source_url;
+		await visit(
+			{ page, requestUtils },
+			`<!-- wp:image ${ JSON.stringify( {
+				id: media.id,
+				sizeSlug: 'medium',
+				linkDestination: 'none',
+				className: 'full-screen-image',
+			} ) } --><figure class="wp-block-image size-medium full-screen-image"><img src="${ medium }" alt="${ ALT }" class="wp-image-${ media.id }"/></figure><!-- /wp:image -->`
+		);
+		const thumbnail = page.locator( 'figure.full-screen-image img' );
+		await expect( thumbnail ).toHaveAttribute( 'srcset', /960w/ );
+		await thumbnail.click();
+
+		await expect(
+			page.locator( 'body > figure[role="dialog"] img' )
+		).toHaveAttribute( 'src', media.source_url );
+	} );
+
 	test( 'opens the linked image file instead of following the link', async ( {
 		page,
 		requestUtils,
