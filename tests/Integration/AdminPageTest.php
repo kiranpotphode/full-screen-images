@@ -52,6 +52,34 @@ class AdminPageTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'rel="noopener noreferrer"', $html );
 	}
 
+	public function test_page_escapes_translated_strings() {
+		$inject = static function ( $translation, $text, $domain ) {
+			return 'full-screen-images' === $domain ? $translation . '<script>alert(1)</script><b onclick="x">b</b>' : $translation;
+		};
+		add_filter( 'gettext', $inject, 10, 3 );
+
+		ob_start();
+		full_screen_images_page();
+		$html = ob_get_clean();
+
+		remove_filter( 'gettext', $inject, 10 );
+		$this->assertStringNotContainsString( '<script', $html );
+		// Escaped text may still contain the word; no tag may carry the attribute.
+		$this->assertDoesNotMatchRegularExpression( '/<[^>]*onclick/', $html );
+		$this->assertStringNotContainsString( '<b', $html );
+	}
+
+	public function test_action_link_escapes_its_label() {
+		$inject = static function ( $translation, $text, $domain ) {
+			return 'full-screen-images' === $domain ? '<img src=x onerror=alert(1)>' : $translation;
+		};
+		add_filter( 'gettext', $inject, 10, 3 );
+		$links = full_screen_images_settings_link( array() );
+		remove_filter( 'gettext', $inject, 10 );
+
+		$this->assertStringNotContainsString( '<img', $links[0] );
+	}
+
 	public function test_action_link_points_to_the_page() {
 		$links = apply_filters( 'plugin_action_links_' . plugin_basename( dirname( __DIR__, 2 ) . '/full-screen-images.php' ), array() );
 

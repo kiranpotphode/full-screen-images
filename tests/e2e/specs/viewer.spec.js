@@ -24,6 +24,7 @@ test.describe( 'Full screen viewer', () => {
 				`<p><img class="full-screen-image" id="image" src="${ IMAGE }" alt="WordPress logo" data-title="Smoke title" data-caption="Smoke caption"></p>`,
 				`<p><a class="full-screen-image" id="link" href="${ IMAGE }">Open the logo</a></p>`,
 				'<p><img class="full-screen-image" id="missing" src="/missing-image.png" alt="Missing"></p>',
+				`<div class="full-screen-image" id="wrapper" data-image="${ IMAGE }">Open with data-image</div>`,
 				'<!-- /wp:html -->',
 			].join( '\n' ),
 		} );
@@ -127,6 +128,11 @@ test.describe( 'Full screen viewer', () => {
 		await expect( page.locator( 'body > figure' ) ).toHaveCount( 0 );
 
 		await page.locator( '#image' ).click();
+		await expect( page.locator( 'body > figure' ) ).toHaveCount( 1 );
+	} );
+
+	test( 'opens from any element with data-image', async ( { page } ) => {
+		await page.locator( '#wrapper' ).click();
 		await expect( page.locator( 'body > figure' ) ).toHaveCount( 1 );
 	} );
 
