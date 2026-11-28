@@ -56,6 +56,24 @@ test.describe( 'Full screen viewer', () => {
 		await expect( viewer ).toHaveCount( 0 );
 	} );
 
+	test( 'loads its scripts deferred in the footer, without jQuery', async ( {
+		page,
+	} ) => {
+		for ( const handle of [
+			'intense-images-js',
+			'full-screen-images-js',
+		] ) {
+			const script = page.locator( `script#${ handle }-js` );
+			await expect( script ).toHaveAttribute( 'defer', /.*/ );
+			expect(
+				await script.evaluate( ( el ) => !! el.closest( 'head' ) )
+			).toBe( false );
+		}
+		expect( await page.evaluate( () => typeof window.jQuery ) ).toBe(
+			'undefined'
+		);
+	} );
+
 	test( 'is an accessible modal dialog', async ( { page } ) => {
 		await page.locator( '#image' ).click();
 

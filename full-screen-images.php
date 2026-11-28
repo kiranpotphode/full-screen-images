@@ -24,20 +24,20 @@ if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
+define( 'FULL_SCREEN_IMAGES_VERSION', '1.0.2' );
+
 /**
- * Enqueue scripts
- *
- * @param string $handle Script name
- * @param string $src Script url
- * @param array $deps (optional) Array of script names on which this script depends
- * @param string|bool $ver (optional) Script version (used for cache busting), set to null to disable
- * @param bool $in_footer (optional) Whether to enqueue the script before </head> or before </body>
+ * Enqueue the viewer scripts on the front end: deferred, in the footer, without jQuery.
  */
 function full_screen_images_scripts() {
+	$args = array(
+		'in_footer' => true,
+		'strategy'  => 'defer',
+	);
 
-	wp_enqueue_script( 'intense-images-js', plugin_dir_url( __FILE__ ) . 'js/intense.js', array( 'jquery' ), false, false );
+	wp_enqueue_script( 'intense-images-js', plugin_dir_url( __FILE__ ) . 'js/intense.js', array(), FULL_SCREEN_IMAGES_VERSION, $args );
 
-	wp_enqueue_script( 'full-screen-images-js', plugin_dir_url( __FILE__ ) . 'js/full-screen-images.js', array( 'jquery' ), false, false );
+	wp_enqueue_script( 'full-screen-images-js', plugin_dir_url( __FILE__ ) . 'js/full-screen-images.js', array( 'intense-images-js' ), FULL_SCREEN_IMAGES_VERSION, $args );
 }
 
 add_action( 'wp_enqueue_scripts', 'full_screen_images_scripts' );

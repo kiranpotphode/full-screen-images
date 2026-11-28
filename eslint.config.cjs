@@ -40,12 +40,12 @@ const SECURITY_RULES = {
 
 module.exports = [
 	// Vendored Intense Image Viewer (MIT): reviewed by hand, not linted.
-	{ ignores: [ 'js/intense.js', 'js/intense.min.js' ] },
+	{ ignores: [ 'js/intense.js' ] },
 	...defaultConfig,
 	{
 		files: [ 'js/**/*.js' ],
 		languageOptions: {
-			globals: { Intense: 'readonly', jQuery: 'readonly' },
+			globals: { Intense: 'readonly' },
 		},
 		rules: SECURITY_RULES,
 	},
