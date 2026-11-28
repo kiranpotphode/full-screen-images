@@ -4,7 +4,7 @@ Tags: image, full screen, viewer, zoom, pan
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,18 @@ On GitHub: [kiranpotphode/full-screen-images](https://github.com/kiranpotphode/f
 
 == Changelog ==
 
+= 1.1.0 =
+* Security hardening of captions.
+* Works with the Image block: add the `full-screen-image` class under Advanced. Images linked to their file open in the viewer, links to pages keep working, and "Expand on click" uses the WordPress lightbox.
+* The viewer opens the largest image size available.
+* The viewer is an accessible dialog: it takes the focus and gives it back on close, Tab stays inside it, and the enlarged image keeps its alt text.
+* A click anywhere in the viewer closes it. Escape still works.
+* Fixed: themes that limit image width (for example Twenty Twenty-One) moved the image off screen and broke panning.
+* Fixed: a double click opened two viewers and left the page locked.
+* Scripts load in the footer, deferred, without jQuery, with the plugin version for caching.
+* The help page under Settings is translatable, and the "More Info" link points to it correctly.
+* Requires WordPress 6.6 and PHP 7.4. Tested up to WordPress 7.1.
+
 = 1.0.2 =
 * PHPCS fixes.
 * Tested up to WordPress 6.5.2.
@@ -102,3 +114,8 @@ On GitHub: [kiranpotphode/full-screen-images](https://github.com/kiranpotphode/f
 
 = 1.0 =
 * Plugin released.
+
+== Upgrade Notice ==
+
+= 1.1.0 =
+Security hardening, Image block support, accessibility and theme compatibility fixes. Requires WordPress 6.6 and PHP 7.4. Recommended for all users.

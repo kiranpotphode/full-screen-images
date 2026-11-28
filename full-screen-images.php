@@ -10,7 +10,7 @@
  * Plugin Name:       Full Screen Images
  * Plugin URI:        https://github.com/kiranpotphode/full-screen-images
  * Description:       View images on the full screen and pan around them with the mouse or touch position.
- * Version:           1.0.2
+ * Version:           1.1.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Kiran Potphode
@@ -26,7 +26,7 @@ if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
-define( 'FULL_SCREEN_IMAGES_VERSION', '1.0.2' );
+define( 'FULL_SCREEN_IMAGES_VERSION', '1.1.0' );
 
 /**
  * Enqueue the viewer scripts on the front end: deferred, in the footer, without jQuery.
