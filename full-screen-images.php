@@ -35,7 +35,7 @@ if ( ! defined( 'WPINC' ) ) {
  */
 function full_screen_images_scripts() {
 
-	wp_enqueue_script( 'intense-images-js', plugin_dir_url( __FILE__ ) . 'js/intense.min.js', array( 'jquery' ), false, false );
+	wp_enqueue_script( 'intense-images-js', plugin_dir_url( __FILE__ ) . 'js/intense.js', array( 'jquery' ), false, false );
 
 	wp_enqueue_script( 'full-screen-images-js', plugin_dir_url( __FILE__ ) . 'js/full-screen-images.js', array( 'jquery' ), false, false );
 }
