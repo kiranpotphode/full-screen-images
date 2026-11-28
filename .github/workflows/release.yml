@@ -1,0 +1,110 @@
+name: Release
+
+# Pushing a tag like v1.1.0 or v1.1.0-beta.1 builds the plugin zip and creates a GitHub release
+# with it. Tags with a pre-release suffix (a "-") become GitHub pre-releases and stop there; other
+# tags then deploy the release's zip to WordPress.org (the deploy job).
+#
+# The deploy is a job here, not a workflow on the "release published" event: a release created with
+# the workflow's own token doesn't trigger other workflows.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No dependency cache in the release job: the zip is built from a clean install.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Check the tag matches the plugin version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          # A pre-release tag (v1.1.0-beta.1) is checked against the version it leads to (1.1.0).
+          base="${version%%-*}"
+          header=$(sed -n 's/^ \* Version: *//p' full-screen-images.php)
+          constant=$(sed -n "s/^define( 'FULL_SCREEN_IMAGES_VERSION', '\(.*\)' );/\1/p" full-screen-images.php)
+          package=$(node -p "require('./package.json').version")
+          for found in "$header" "$constant" "$package"; do
+            if [ "$found" != "$base" ]; then
+              echo "::error::Tag $TAG does not match the versions in full-screen-images.php ($header, $constant) and package.json ($package)."
+              exit 1
+            fi
+          done
+          if [[ "$version" != *-* ]]; then
+            stable=$(sed -n 's/^Stable tag: *//p' readme.txt)
+            if [ "$stable" != "$version" ]; then
+              echo "::error::readme.txt Stable tag is $stable, expected $version."
+              exit 1
+            fi
+          fi
+
+      - run: npm ci
+      # The zip holds only runtime files (package.json "files", minus package.json itself).
+      - run: npm run zip
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          zip_url="https://github.com/$REPO/releases/download/$TAG/full-screen-images.zip"
+          playground=$(node -e '
+            const blueprint = require( "./.wordpress-org/blueprints/blueprint.json" );
+            blueprint.steps.find( ( s ) => s.step === "installPlugin" ).pluginData = { resource: "url", url: process.argv[ 1 ] };
+            console.log( "https://playground.wordpress.net/#" + encodeURIComponent( JSON.stringify( blueprint ) ) );
+          ' "$zip_url")
+          notes="Install: download full-screen-images.zip below and upload it under Plugins → Add New Plugin → Upload Plugin.
+
+          Try it in your browser: [open in WordPress Playground]($playground) (demo page included).
+
+          See the changelog in readme.txt."
+          flags=()
+          if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$TAG" full-screen-images.zip --title "Full Screen Images ${TAG#v}" --notes "$notes" --verify-tag "${flags[@]}"
+
+  # Publishes the release's full-screen-images.zip to SVN trunk and a tag, and .wordpress-org/ to
+  # the SVN assets. Needs the SVN_USERNAME and SVN_PASSWORD secrets on the "wordpress-org"
+  # environment, where a required reviewer approves each deploy and only v* tags may deploy.
+  deploy:
+    needs: release
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: wordpress-org
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Unpack the release zip
+        id: zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh release download "$TAG" --repo "$REPO" --pattern full-screen-images.zip
+          unzip -q full-screen-images.zip -d dist
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+      - uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: full-screen-images
+          BUILD_DIR: dist/full-screen-images
+          ASSETS_DIR: .wordpress-org
+          VERSION: ${{ steps.zip.outputs.version }}

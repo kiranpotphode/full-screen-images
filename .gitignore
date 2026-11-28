@@ -1,0 +1,11 @@
+# Dependencies / wp-env
+node_modules/
+vendor/
+.phpunit.result.cache
+artifacts/
+test-results/
+full-screen-images.zip
+.wp-env.override.json
+.wp-env.test.override.json
+.vscode/
+.idea/
