@@ -55,6 +55,10 @@ To install it manually, upload the `full-screen-images` folder to `/wp-content/p
 
 Select an Image block, open **Advanced** in the block settings, and add `full-screen-image` to **Additional CSS class(es)**.
 
+= What happens with linked images and "Expand on click"? =
+
+If an image with the class links to an image file (for example "Link to: Media File"), the viewer opens that file. If it links to a page, the link works as usual and the viewer doesn't open. Image blocks with "Expand on click" turned on open in the WordPress lightbox instead.
+
 = Can the viewer show a larger version of the image? =
 
 Yes. Put the URL of the larger image in the `data-image` attribute. The page keeps showing the smaller `src` image.

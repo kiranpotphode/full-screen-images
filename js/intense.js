@@ -24,7 +24,7 @@
  * - The title and caption are set as text (textContent), not parsed as HTML.
  * - Only one viewer opens at a time (a double click no longer opens two).
  * - The viewer is a labelled modal dialog: it takes focus, returns it on close, and the enlarged
- *   image keeps the alt text of the original.
+ *   image keeps the alt text of the original (or of the image inside a link).
  * - Panning also sets the standard transform property.
  */
 
@@ -336,7 +336,8 @@ var Intense = (function() {
       var imageSource = element.getAttribute( 'data-image') || element.src || element.href;
       var title = element.getAttribute( 'data-title') || element.title;
       var caption = element.getAttribute( 'data-caption');
-      var alt = element.getAttribute( 'alt' ) || title || '';
+      var inner = element.querySelector( 'img' );
+      var alt = element.getAttribute( 'alt' ) || ( inner && inner.getAttribute( 'alt' ) ) || title || '';
 
       var img = new Image();
       img.alt = alt;
