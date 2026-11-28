@@ -9,12 +9,14 @@
  * @wordpress-plugin
  * Plugin Name:       Full Screen Images
  * Plugin URI:        https://github.com/kiranpotphode/full-screen-images
- * Description:       Viewing images on the full screen. Using the touch/mouse position for panning.
+ * Description:       View images on the full screen and pan around them with the mouse or touch position.
  * Version:           1.0.2
+ * Requires at least: 6.6
+ * Requires PHP:      7.4
  * Author:            Kiran Potphode
  * Author URI:        https://github.com/kiranpotphode/full-screen-images
- * License:           GPL-2.0+
- * License URI:       http://www.gnu.org/licenses/gpl-2.0.txt
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       full-screen-images
  * Domain Path:       /languages
  */

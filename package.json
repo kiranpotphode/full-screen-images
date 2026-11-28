@@ -13,7 +13,7 @@
 		"js/",
 		"languages/",
 		"LICENSE.txt",
-		"README.txt"
+		"readme.txt"
 	],
 	"scripts": {
 		"zip": "wp-scripts plugin-zip && node -e \"const Zip = require('adm-zip'); const zip = new Zip('full-screen-images.zip'); zip.deleteFile('full-screen-images/package.json'); zip.writeZip();\"",

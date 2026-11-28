@@ -1,0 +1,92 @@
+=== Full Screen Images ===
+Contributors: kiranpotphode
+Tags: image, full screen, viewer, zoom, pan
+Requires at least: 6.6
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 1.0.2
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+View images on the full screen and pan around them with the mouse or touch position.
+
+== Description ==
+
+Full Screen Images opens an image on the full screen when a visitor clicks it. Moving the mouse, or touching and dragging, pans around the image, so large and detailed images can be seen up close.
+
+* Works with any image or link that has the `full-screen-image` class.
+* Optional title and caption at the bottom of the viewer.
+* Optional higher resolution version of the image for the viewer.
+* Closes on a click on the image or with the Escape key.
+* Small and light: two small scripts, loaded in the footer, no jQuery, no settings to store.
+
+= How to use =
+
+Add the `full-screen-image` class to an image, or to a link to an image file. The element needs one of these attributes, pointing to an image file:
+
+* `data-image`: the image to open in the viewer, for example a higher resolution version;
+* `src` (images) or `href` (links): used when there is no `data-image`.
+
+To show a title and a caption, add the `data-title` and `data-caption` attributes. Without `data-title`, the `title` attribute is used. Both are shown as plain text.
+
+Example:
+
+`<img class="full-screen-image" src="photo-1024.jpg" data-image="photo-4000.jpg" data-title="Harbour at dawn" data-caption="Taken from the old lighthouse." alt="Boats in a harbour at dawn">`
+
+In the block editor, select an Image block, open **Advanced** in the block settings, and add `full-screen-image` to **Additional CSS class(es)**.
+
+Settings → Full Screen Images in the WordPress admin repeats these steps.
+
+= Third-party code =
+
+The viewer is based on [Intense Image Viewer](https://github.com/tholman/intense-images) by [Tim Holman](https://github.com/tholman), released under the MIT licence. The plugin ships a modified copy in `js/intense.js`, with the licence notice and a list of the changes at the top of the file.
+
+== Installation ==
+
+1. In the WordPress admin, go to **Plugins → Add New Plugin** and search for "Full Screen Images".
+2. Click **Install Now**, then **Activate**.
+3. Add the `full-screen-image` class to the images you want to open on the full screen (see the Description).
+
+To install it manually, upload the `full-screen-images` folder to `/wp-content/plugins/` and activate the plugin on the **Plugins** screen.
+
+== Frequently Asked Questions ==
+
+= How do I use it in the block editor? =
+
+Select an Image block, open **Advanced** in the block settings, and add `full-screen-image` to **Additional CSS class(es)**.
+
+= Can the viewer show a larger version of the image? =
+
+Yes. Put the URL of the larger image in the `data-image` attribute. The page keeps showing the smaller `src` image.
+
+= How do I close the viewer? =
+
+Click the image, or press the Escape key.
+
+= Can I use HTML in the title or caption? =
+
+No. The title and caption are shown as plain text.
+
+= Does the plugin need jQuery? =
+
+No. Since version 1.1.0 the scripts don't use jQuery.
+
+= Does the plugin store any data? =
+
+No. It has no settings and stores nothing in the database, so there is nothing to clean up when you delete it. It sends no data to other sites.
+
+= Where is the source code? =
+
+On GitHub: [kiranpotphode/full-screen-images](https://github.com/kiranpotphode/full-screen-images). The JavaScript in the plugin is not minified, so the files in the plugin are the source.
+
+== Changelog ==
+
+= 1.0.2 =
+* PHPCS fixes.
+* Tested up to WordPress 6.5.2.
+
+= 1.0.1 =
+* Tested up to WordPress 4.8.
+
+= 1.0 =
+* Plugin released.
