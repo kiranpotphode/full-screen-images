@@ -79,6 +79,13 @@ No. It has no settings and stores nothing in the database, so there is nothing t
 
 On GitHub: [kiranpotphode/full-screen-images](https://github.com/kiranpotphode/full-screen-images). The JavaScript in the plugin is not minified, so the files in the plugin are the source.
 
+== Screenshots ==
+
+1. An image with the `full-screen-image` class on a page.
+2. The image open on the full screen, with its title and caption. Move the mouse to pan around it.
+3. In the block editor, add the class under Advanced → Additional CSS class(es).
+4. The help page under Settings → Full Screen Images.
+
 == Changelog ==
 
 = 1.0.2 =
