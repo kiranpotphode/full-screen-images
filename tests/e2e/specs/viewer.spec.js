@@ -3,6 +3,11 @@
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
+/**
+ * Internal dependencies
+ */
+const { axe } = require( '../utils' );
+
 // An image that ships with WordPress, so the test needs no uploads.
 const IMAGE = '/wp-admin/images/w-logo-blue.png';
 
@@ -14,7 +19,13 @@ test.describe( 'Full screen viewer', () => {
 		const post = await requestUtils.createPost( {
 			title: 'Full screen viewer',
 			status: 'publish',
-			content: `<!-- wp:html --><img class="full-screen-image" src="${ IMAGE }" alt="WordPress logo" data-title="Smoke title" data-caption="Smoke caption"><!-- /wp:html -->`,
+			content: [
+				'<!-- wp:html -->',
+				`<p><img class="full-screen-image" id="image" src="${ IMAGE }" alt="WordPress logo" data-title="Smoke title" data-caption="Smoke caption"></p>`,
+				`<p><a class="full-screen-image" id="link" href="${ IMAGE }">Open the logo</a></p>`,
+				'<p><img class="full-screen-image" id="missing" src="/missing-image.png" alt="Missing"></p>',
+				'<!-- /wp:html -->',
+			].join( '\n' ),
 		} );
 		postUrl = post.link;
 	} );
@@ -23,11 +34,14 @@ test.describe( 'Full screen viewer', () => {
 		await requestUtils.deleteAllPosts();
 	} );
 
+	test.beforeEach( async ( { page } ) => {
+		await page.goto( postUrl );
+	} );
+
 	test( 'opens on click with the title and caption, and closes on click', async ( {
 		page,
 	} ) => {
-		await page.goto( postUrl );
-		await page.locator( 'img.full-screen-image' ).click();
+		await page.locator( '#image' ).click();
 
 		const viewer = page.locator( 'body > figure' );
 		await expect( viewer ).toBeVisible();
@@ -40,5 +54,73 @@ test.describe( 'Full screen viewer', () => {
 
 		await viewer.locator( 'img' ).click();
 		await expect( viewer ).toHaveCount( 0 );
+	} );
+
+	test( 'is an accessible modal dialog', async ( { page } ) => {
+		await page.locator( '#image' ).click();
+
+		const viewer = page.locator( 'body > figure' );
+		await expect( viewer ).toHaveAttribute( 'role', 'dialog' );
+		await expect( viewer ).toHaveAttribute( 'aria-modal', 'true' );
+		await expect(
+			page.getByRole( 'dialog', { name: 'Smoke title' } )
+		).toBeVisible();
+		await expect( viewer.locator( 'img' ) ).toHaveAttribute(
+			'alt',
+			'WordPress logo'
+		);
+		await expect( viewer ).toBeFocused();
+		expect( await axe( page, 'body > figure' ) ).toEqual( [] );
+	} );
+
+	test( 'opens from the keyboard and returns focus on Escape', async ( {
+		page,
+	} ) => {
+		await page.locator( '#link' ).focus();
+		await page.keyboard.press( 'Enter' );
+
+		const viewer = page.locator( 'body > figure' );
+		await expect( viewer ).toBeFocused();
+
+		await page.keyboard.press( 'Escape' );
+		await expect( viewer ).toHaveCount( 0 );
+		await expect( page.locator( '#link' ) ).toBeFocused();
+	} );
+
+	test( 'opens only one viewer on a double click', async ( { page } ) => {
+		await page.locator( '#image' ).dblclick();
+		await expect( page.locator( 'body > figure' ) ).toHaveCount( 1 );
+		// Wait past the image load so a second viewer would have appeared.
+		await page.waitForTimeout( 1000 );
+		await expect( page.locator( 'body > figure' ) ).toHaveCount( 1 );
+
+		await page.keyboard.press( 'Escape' );
+		await expect( page.locator( 'body > figure' ) ).toHaveCount( 0 );
+		expect(
+			await page.evaluate( () => document.body.style.overflow )
+		).not.toBe( 'hidden' );
+	} );
+
+	test( 'still opens other images after one fails to load', async ( {
+		page,
+	} ) => {
+		await page.locator( '#missing' ).click();
+		await page.waitForTimeout( 1000 );
+		await expect( page.locator( 'body > figure' ) ).toHaveCount( 0 );
+
+		await page.locator( '#image' ).click();
+		await expect( page.locator( 'body > figure' ) ).toHaveCount( 1 );
+	} );
+
+	test( 'pans the image as the mouse moves', async ( { page } ) => {
+		await page.locator( '#image' ).click();
+		const image = page.locator( 'body > figure img' );
+		await expect( image ).toBeVisible();
+
+		await page.mouse.move( 10, 10 );
+		await page.mouse.move( 900, 600, { steps: 5 } );
+		await expect
+			.poll( () => image.evaluate( ( img ) => img.style.transform ) )
+			.toContain( 'translate' );
 	} );
 } );

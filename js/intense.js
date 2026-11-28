@@ -22,6 +22,10 @@
  *
  * Changes in the Full Screen Images plugin:
  * - The title and caption are set as text (textContent), not parsed as HTML.
+ * - Only one viewer opens at a time (a double click no longer opens two).
+ * - The viewer is a labelled modal dialog: it takes focus, returns it on close, and the enlarged
+ *   image keeps the alt text of the original.
+ * - Panning also sets the standard transform property.
  */
 
 window.requestAnimFrame = (function(){
@@ -72,6 +76,9 @@ var Intense = (function() {
     var overflowValue;
 
     var active = false;
+
+    // Element that had focus before the viewer opened, to return focus to on close.
+    var lastFocus;
 
     /* -------------------------
     /*          UTILS
@@ -189,7 +196,7 @@ var Intense = (function() {
       }
     }
     
-    function createViewer( title, caption ) {
+    function createViewer( title, caption, alt ) {
 
       /*
        *  Container
@@ -211,6 +218,12 @@ var Intense = (function() {
         'opacity': '0'
       }
       container = document.createElement( 'figure' );
+      container.setAttribute( 'role', 'dialog' );
+      container.setAttribute( 'aria-modal', 'true' );
+      container.tabIndex = -1;
+      if ( title || alt ) {
+        container.setAttribute( 'aria-label', title || alt );
+      }
       container.appendChild( target );
       applyProperties( container, containerProperties );
 
@@ -281,6 +294,7 @@ var Intense = (function() {
       mouse.yCurr = mouse.yDest = window.innerHeight / 2;
 
       document.body.appendChild( container );
+      container.focus();
       setTimeout( function() {
         container.style[ 'opacity' ] = '1';
       }, 10);
@@ -294,6 +308,10 @@ var Intense = (function() {
       document.body.removeChild( container );
       active = false;
       setState(false);
+      if ( lastFocus && lastFocus.focus ) {
+        lastFocus.focus();
+      }
+      lastFocus = null;
     }
 
     function setDimensions() {
@@ -312,22 +330,30 @@ var Intense = (function() {
 
     function init( element ) {
 
+      active = true;
+      lastFocus = document.activeElement;
       setState(element, 'loading');
       var imageSource = element.getAttribute( 'data-image') || element.src || element.href;
       var title = element.getAttribute( 'data-title') || element.title;
       var caption = element.getAttribute( 'data-caption');
+      var alt = element.getAttribute( 'alt' ) || title || '';
 
       var img = new Image();
+      img.alt = alt;
       img.onload = function() {
 
         sourceDimensions = { w: img.width, h: img.height }; // Save original dimensions for later.
         target = this;
-        createViewer( title, caption );
+        createViewer( title, caption, alt );
         lockBody();
         bindEvents();
         loop();
 
         setState(element, 'viewing');
+      }
+      img.onerror = function() {
+        element.classList.remove( 'loading' );
+        active = false;
       }
 
       img.src = imageSource;
@@ -339,6 +365,7 @@ var Intense = (function() {
       container.addEventListener( 'touchmove', onTouchMove,   false );
       window.addEventListener(    'resize',    setDimensions, false );
       window.addEventListener(    'keyup',     onKeyUp,       false );
+      window.addEventListener(    'keydown',   onKeyDown,     false );
       target.addEventListener(    'click',     removeViewer,  false );
     }
 
@@ -348,6 +375,7 @@ var Intense = (function() {
       container.removeEventListener( 'touchmove', onTouchMove,   false);
       window.removeEventListener(    'resize',    setDimensions, false );
       window.removeEventListener(    'keyup',     onKeyUp,       false );
+      window.removeEventListener(    'keydown',   onKeyDown,     false );
       target.removeEventListener(    'click',     removeViewer,  false )
     }
 
@@ -367,9 +395,18 @@ var Intense = (function() {
     // Exit on excape key pressed;
     function onKeyUp( event ) {
 
-      event.preventDefault();
       if ( event.keyCode === KEYCODE_ESC ) {
+        event.preventDefault();
         removeViewer();
+      }
+    }
+
+    // The viewer has nothing else to focus: keep Tab inside the dialog.
+    function onKeyDown( event ) {
+
+      if ( event.key === 'Tab' ) {
+        event.preventDefault();
+        container.focus();
       }
     }
 
@@ -388,6 +425,7 @@ var Intense = (function() {
           target.style[ 'webkitTransform' ] = 'translate(' + position + 'px, 0px)';
           target.style[ 'MozTransform' ] = 'translate(' + position + 'px, 0px)';
           target.style[ 'msTransform' ] = 'translate(' + position + 'px, 0px)';
+          target.style[ 'transform' ] = 'translate(' + position + 'px, 0px)';
           lastPosition = mouse.xCurr;
         }
       } else if ( horizontalOrientation === false ) {
@@ -400,6 +438,7 @@ var Intense = (function() {
           target.style[ 'webkitTransform' ] = 'translate( 0px, ' + position + 'px)';
           target.style[ 'MozTransform' ] = 'translate( 0px, ' + position + 'px)';
           target.style[ 'msTransform' ] = 'translate( 0px, ' + position + 'px)';
+          target.style[ 'transform' ] = 'translate( 0px, ' + position + 'px)';
           lastPosition = mouse.yCurr;
         }
       }
