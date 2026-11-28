@@ -33,11 +33,13 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           version="${TAG#v}"
+          # A pre-release tag (v1.1.0-beta.1) is checked against the version it leads to (1.1.0).
+          base="${version%%-*}"
           header=$(sed -n 's/^ \* Version: *//p' full-screen-images.php)
           constant=$(sed -n "s/^define( 'FULL_SCREEN_IMAGES_VERSION', '\(.*\)' );/\1/p" full-screen-images.php)
           package=$(node -p "require('./package.json').version")
           for found in "$header" "$constant" "$package"; do
-            if [ "$found" != "$version" ]; then
+            if [ "$found" != "$base" ]; then
               echo "::error::Tag $TAG does not match the versions in full-screen-images.php ($header, $constant) and package.json ($package)."
               exit 1
             fi
