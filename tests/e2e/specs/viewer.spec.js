@@ -75,6 +75,15 @@ test.describe( 'Full screen viewer', () => {
 		);
 	} );
 
+	test( 'closes on a click anywhere in the viewer', async ( { page } ) => {
+		await page.locator( '#image' ).click();
+		const viewer = page.locator( 'body > figure' );
+		await expect( viewer ).toBeVisible();
+
+		await viewer.locator( 'figcaption' ).click();
+		await expect( viewer ).toHaveCount( 0 );
+	} );
+
 	test( 'is an accessible modal dialog', async ( { page } ) => {
 		await page.locator( '#image' ).click();
 

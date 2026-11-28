@@ -89,6 +89,42 @@ test.describe( 'Image block', () => {
 		await expect( viewer.locator( 'img' ) ).toHaveAttribute( 'alt', ALT );
 	} );
 
+	test( 'covers the window and pans across a wide image despite theme image styles', async ( {
+		page,
+		requestUtils,
+	} ) => {
+		await visit(
+			{ page, requestUtils },
+			imageBlock( media, { linkDestination: 'none' } )
+		);
+		// What many classic themes do (Twenty Twenty-One, for example).
+		await page.addStyleTag( {
+			content: 'img { max-width: 100%; height: auto; }',
+		} );
+		await page.locator( 'figure.full-screen-image img' ).click();
+		const image = page.locator( 'body > figure[role="dialog"] img' );
+		await expect( image ).toBeVisible();
+
+		const { width, height } = page.viewportSize();
+		const box = async () =>
+			image.evaluate( ( img ) => img.getBoundingClientRect().toJSON() );
+
+		// Left edge of the screen: the left end of the image is in view.
+		await page.mouse.move( 1, height / 2, { steps: 5 } );
+		await expect
+			.poll( async () => ( await box() ).left )
+			.toBeGreaterThan( -2 );
+		// Right edge: the right end of the image is in view.
+		await page.mouse.move( width - 1, height / 2, { steps: 5 } );
+		await expect
+			.poll( async () => ( await box() ).right )
+			.toBeLessThan( width + 2 );
+
+		const rect = await box();
+		expect( rect.height ).toBeGreaterThanOrEqual( height - 1 );
+		expect( rect.width ).toBeGreaterThan( width );
+	} );
+
 	test( 'opens the linked image file instead of following the link', async ( {
 		page,
 		requestUtils,
